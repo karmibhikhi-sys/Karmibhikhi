@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ਫ਼ਰਦ ਕੇਂਦਰ ਮਾਨਸਾ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#edf4ed;color:#172b35}
+header{background:linear-gradient(120deg,#062d65,#0756a0);color:white;text-align:center;padding:20px 12px;border-bottom:5px solid #d5ae35}
+header h2{margin:5px;font-size:21px}
+header p{margin:6px;color:#ffe58b}
+main{max-width:650px;margin:auto;padding:14px}
+.card{background:white;border-radius:15px;padding:15px;margin-bottom:14px;box-shadow:0 3px 12px #00000015}
+h3{margin:0 0 12px;color:#06457b}
+.rowbox{border:1px solid #d9e4e8;border-radius:12px;padding:12px;margin:12px 0}
+.rowtitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:bold;color:#07518a}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label{font-size:13px;color:#52616b}
+input{width:100%;padding:11px 7px;margin-top:5px;border:1px solid #b9cbd3;border-radius:8px;font-size:17px;background:#fbfdfd;color:#172b35}
+.sharefields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.result{background:#edf6ff;padding:10px;border-radius:8px;margin-top:12px;color:#06457b;font-weight:bold}
+button{border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:bold;cursor:pointer}
+.add{background:#087b48;color:white;width:100%}
+.remove{background:#ffe8e8;color:#a32222;padding:7px 10px;font-size:13px}
+.total{background:#063c72;color:white;border:2px solid #d8b43c}
+.total h3{color:#ffe58b}
+.totalvalue{font-size:22px;font-weight:bold;color:white;margin:10px 0}
+.note{font-size:12px;color:#647780;line-height:1.5}
+footer{text-align:center;padding:18px;color:#52616b;font-size:13px}
+@media(max-width:380px){.fields{gap:5px}input{font-size:15px;padding:10px 5px}}
+
+#welcome{
+ position:fixed;inset:0;z-index:9999;
+ background:#071c35;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;padding:12px;
+}
+#welcome img{
+ width:100%;max-height:72vh;object-fit:contain;
+ border:3px solid #e5bd36;border-radius:14px;
+}
+#welcome h2{color:white;text-align:center;font-size:21px}
+.wbuttons{display:flex;gap:18px;width:100%;max-width:350px}
+.wbuttons button{flex:1;color:white;font-size:19px}
+#yesbtn{background:#168344}
+#nobtn{background:#b52d2d}
+
+
+.land-entry{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.land-entry label{display:block}
+.land-entry input,.land-entry select{width:100%;padding:11px;border:1px solid #b9cbd3;border-radius:8px;font-size:16px;margin-top:5px}
+.land-btn{width:100%;background:#087b48;color:white;margin-top:12px}
+.land-history{border-bottom:1px solid #ddd;padding:10px 0;font-size:14px}
+.land-balance{background:#edf6ff;border-radius:9px;padding:12px;margin-top:12px;color:#06457b;font-weight:bold}
+.land-clear{background:#ffe8e8;color:#a32222;width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div id="welcome">
+ <img src="assets/splash.png" alt="Fard Kendra Mansa">
+ <h2>ਕੀ ਤੁਸੀਂ ਅੱਗੇ ਵਧਣਾ ਚਾਹੁੰਦੇ ਹੋ?</h2>
+ <div class="wbuttons">
+  <button id="yesbtn" onclick="goToCalculator()">ਹਾਂ (YES)</button>
+  <button id="nobtn" onclick="closeWelcome()">ਨਹੀਂ (NO)</button>
+ </div>
+ <p id="exitmsg" style="color:white;text-align:center"></p>
+</div>
+
+<header>
+<p>ਫ਼ਰਦ ਕੇਂਦਰ ਕੰਪਿਊਟਰ ਐਸੋਸੀਏਸ਼ਨ ਮਾਨਸਾ</p>
+<h2>ਜ਼ਮੀਨ ਅਤੇ ਹਿੱਸਾ ਕੈਲਕੂਲੇਟਰ</h2>
+<p>LAND & SHARE CALCULATOR</p>
+</header>
+
+<main>
+<div class="card">
+<h3>ਜ਼ਮੀਨ ਦੇ ਹਿੱਸੇ ਕੱਢੋ</h3>
+<p class="note">ਹਰ ਹਿੱਸੇ ਲਈ ਆਪਣੀ ਜ਼ਮੀਨ ਅਤੇ ਅੰਸ਼/ਹਰ ਭਰੋ। ਨਤੀਜਾ ਆਪਣੇ ਆਪ ਆਵੇਗਾ।</p>
+<div id="rows"></div>
+<button class="add" onclick="addRow()">＋ ADD ਹਿੱਸਾ</button>
+</div>
+
+<div class="card total">
+<h3>ਸਾਰੇ ਹਿੱਸਿਆਂ ਦਾ ਕੁੱਲ ਜੋੜ</h3>
+<div class="totalvalue" id="total">0 ਕਨਾਲ 0 ਮਰਲਾ 0 ਸਰਸਾਈ</div>
+<div id="totalSqft">ਕੁੱਲ ਵਰਗ ਫੁੱਟ: 0</div>
+<button class="land-btn" onclick="saveShareHistory()">ਹਿੱਸਿਆਂ ਦਾ ਹਿਸਾਬ ਸੇਵ ਕਰੋ</button>
+</div>
+
+<div class="card">
+<h3>ਜ਼ਮੀਨ ਦੀ ਮਾਪ ਜਾਣਕਾਰੀ</h3>
+<p class="note">
+1 ਕਨਾਲ = 20 ਮਰਲਾ = 180 ਸਰਸਾਈ<br>
+1 ਮਰਲਾ = 9 ਸਰਸਾਈ = 272.25 ਵਰਗ ਫੁੱਟ<br>
+1 ਏਕੜ = 8 ਕਨਾਲ
+</p>
+</div>
+
+<div class="card" id="landCalculator">
+ <h3>ਜ਼ਮੀਨ ਜੋੜੋ / ਘਟਾਓ (Land + / −)</h3>
+ <p class="note">ਜ਼ਮੀਨ ਦੀ ਹਰ ਐਂਟਰੀ ਜੋੜੋ ਜਾਂ ਘਟਾਓ। ਬਕਾਇਆ ਆਪਣੇ ਆਪ ਬਦਲੇਗਾ।</p>
+ <div class="land-entry">
+  <label>ਕਾਰਵਾਈ
+   <select id="landOperation">
+    <option value="add">＋ ਜ਼ਮੀਨ ਜੋੜੋ</option>
+    <option value="subtract">− ਜ਼ਮੀਨ ਘਟਾਓ</option>
+   </select>
+  </label>
+  <label>ਕਨਾਲ<input id="landK" type="number" min="0" step="any" value="0"></label>
+  <label>ਮਰਲਾ<input id="landM" type="number" min="0" step="any" value="0"></label>
+  <label>ਸਰਸਾਈ<input id="landS" type="number" min="0" step="any" value="0"></label>
+ </div>
+ <button class="land-btn" onclick="saveLandEntry()">ਐਂਟਰੀ ਸੇਵ ਕਰੋ</button>
+ <button class="land-btn" onclick="saveLandCalcHistory()">ਇਹ ਹਿਸਾਬ ਸੇਵ ਕਰੋ</button>
+ <div class="land-balance">
+  <div>ਮੌਜੂਦਾ ਬਕਾਇਆ:</div>
+  <div id="landBalance" style="font-size:20px;margin:8px 0">0 ਕਨਾਲ 0 ਮਰਲਾ 0 ਸਰਸਾਈ</div>
+  <div id="landAcres">ਏਕੜ: 0</div>
+ </div>
+ <h3 style="margin-top:18px">ਜ਼ਮੀਨ ਦੀ ਹਿਸਟਰੀ</h3>
+ <div id="landHistory">ਅਜੇ ਕੋਈ ਐਂਟਰੀ ਨਹੀਂ।</div>
+ <button class="land-clear" onclick="clearLandHistory()">ਹਿਸਟਰੀ ਸਾਫ਼ ਕਰੋ</button>
+</div>
+<div class="card" id="convertShare">
+ <h3>ਜ਼ਮੀਨ ਤੋਂ ਹਿੱਸਾ ਕੱਢੋ</h3>
+ <p class="note">ਕੁੱਲ ਜ਼ਮੀਨ ਅਤੇ ਵੇਚੀ ਜਾਂ ਤਬਦੀਲ ਕੀਤੀ ਜ਼ਮੀਨ ਭਰੋ।</p>
+ <h4>ਕੁੱਲ ਜ਼ਮੀਨ</h4>
+ <div class="fields">
+  <label>ਕਨਾਲ<input id="ctk" type="number" min="0" value="0" oninput="convertLand()"></label>
+  <label>ਮਰਲਾ<input id="ctm" type="number" min="0" value="0" oninput="convertLand()"></label>
+  <label>ਸਰਸਾਈ<input id="cts" type="number" min="0" value="0" oninput="convertLand()"></label>
+ </div>
+ <h4>ਵੇਚੀ / ਤਬਦੀਲ ਕੀਤੀ ਜ਼ਮੀਨ</h4>
+ <div class="fields">
+  <label>ਕਨਾਲ<input id="cvk" type="number" min="0" value="0" oninput="convertLand()"></label>
+  <label>ਮਰਲਾ<input id="cvm" type="number" min="0" value="0" oninput="convertLand()"></label>
+  <label>ਸਰਸਾਈ<input id="cvs" type="number" min="0" value="0" oninput="convertLand()"></label>
+ </div>
+ <div class="result" style="margin-top:15px">
+  <div>ਬਾਕੀ ਜ਼ਮੀਨ:</div>
+  <div id="remainingLand" style="font-size:20px;margin:8px 0">0 ਕਨਾਲ 0 ਮਰਲਾ 0 ਸਰਸਾਈ</div>
+  <div id="remainingShare">ਬਾਕੀ ਹਿੱਸਾ: 0 / 0</div>
+  <div id="remainingPercent">ਬਾਕੀ ਪ੍ਰਤੀਸ਼ਤ: 0%</div>
+<button class="land-btn" onclick="saveConvertHistory()">ਇਹ ਹਿਸਾਬ ਸੇਵ ਕਰੋ</button>
+ </div>
+</div>
+
+<div class="card" id="allHistory">
+<h3>ਸਾਰੇ ਹਿਸਾਬ ਦੀ ਹਿਸਟਰੀ</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+ <button class="land-btn" onclick="printCalcHistory()">ਸਾਰੀ PDF</button>
+ <button class="land-btn" onclick="exportCalcExcel()">ਸਾਰੀ Excel</button>
+</div>
+<div id="allHistoryList">ਅਜੇ ਕੋਈ ਹਿਸਾਬ ਸੇਵ ਨਹੀਂ।</div>
+</div>
+</main>
+
+<footer>ਕਰਮਜੀਤ ਸਿੰਘ ਉਰਫ ਕਰਮੀ<br>Fard Kendra Computer Association Mansa</footer>
+
+<script>
+let nextId=1;
+let values=[];
+
+function addRow(){
+ const id=nextId++;
+ values.push(id);
+ const box=document.createElement('div');
+ box.className='rowbox';
+ box.id='row'+id;
+ box.innerHTML=`
+ <div class="rowtitle">
+  <span>ਹਿੱਸਾ ਨੰਬਰ ${values.length}</span>
+  <button class="remove" onclick="removeRow(${id})">ਹਟਾਓ ✕</button>
+ </div>
+ <div class="fields">
+  <label>ਕਨਾਲ<input type="number" min="0" step="any" value="0" id="k${id}" oninput="calculate()"></label>
+  <label>ਮਰਲਾ<input type="number" min="0" step="any" value="0" id="m${id}" oninput="calculate()"></label>
+  <label>ਸਰਸਾਈ<input type="number" min="0" step="any" value="0" id="s${id}" oninput="calculate()"></label>
+ </div>
+ <div class="sharefields">
+  <label>ਅੰਸ਼ (Numerator)<input type="number" min="0" step="1" value="1" id="n${id}" oninput="calculate()"></label>
+  <label>ਹਰ (Denominator)<input type="number" min="1" step="1" value="2" id="d${id}" oninput="calculate()"></label>
+ </div>
+ <div class="result" id="r${id}">ਤੁਹਾਡਾ ਹਿੱਸਾ: 0 ਕਨਾਲ 0 ਮਰਲਾ 0 ਸਰਸਾਈ</div>`;
+ document.getElementById('rows').appendChild(box);
+ calculate();
+}
+
+function removeRow(id){
+ document.getElementById('row'+id)?.remove();
+ values=values.filter(x=>x!==id);
+ [...document.querySelectorAll('.rowtitle span')].forEach((e,i)=>e.textContent='ਹਿੱਸਾ ਨੰਬਰ '+(i+1));
+ calculate();
+}
+
+function formatArea(totalS){
+ totalS=Math.round(totalS*10000)/10000;
+ if(Math.abs(totalS)<0.0000001)totalS=0;
+ let kanal=Math.floor(totalS/180);
+ let rem=totalS-kanal*180;
+ let marla=Math.floor(rem/9);
+ let sarsai=rem-marla*9;
+ if(sarsai<0.00005)sarsai=0;
+ return `${kanal} ਕਨਾਲ ${marla} ਮਰਲਾ ${Number(sarsai.toFixed(4))} ਸਰਸਾਈ`;
+}
+
+function calculate(){
+ let total=0;
+ values.forEach(id=>{
+  const get=x=>Number(document.getElementById(x+id)?.value||0);
+  const k=get('k'),m=get('m'),s=get('s'),n=get('n'),d=get('d');
+  const result=document.getElementById('r'+id);
+  if(!result)return;
+  if(d<=0||n<0||k<0||m<0||s<0){
+   result.textContent='ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਅੰਕ ਭਰੋ।';
+   return;
+  }
+  const land=k*180+m*9+s;
+  const share=d===0?0:land*n/d;
+  total+=share;
+  result.textContent='ਤੁਹਾਡਾ ਹਿੱਸਾ: '+formatArea(share);
+ });
+ document.getElementById('total').textContent=formatArea(total);
+ document.getElementById('totalSqft').textContent=
+ 'ਕੁੱਲ ਵਰਗ ਫੁੱਟ: '+(total*30.25).toFixed(2);
+}
+addRow();
+
+function acceptWelcome(){
+ localStorage.setItem('fardWelcomeAccepted','yes');
+ document.getElementById('welcome').style.display='none';
+}
+function rejectWelcome(){
+ document.getElementById('exitmsg').textContent=
+ 'ਤੁਸੀਂ ਅੱਗੇ ਵਧਣ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ।';
+ window.close();
+}
+if(localStorage.getItem('fardWelcomeAccepted')==='yes'){
+ document.getElementById('welcome').style.display='none';
+}
+
+</script>
+
+<script>
+function goToCalculator(){
+  localStorage.setItem('fardWelcomeAccepted','yes');
+  document.getElementById('welcome').style.display='none';
+}
+function closeWelcome(){
+  document.getElementById('exitmsg').textContent='ਐਪ ਬੰਦ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ।';
+  window.location.href='about:blank';
+}
+if(localStorage.getItem('fardWelcomeAccepted')==='yes'){
+  document.getElementById('welcome').style.display='none';
+}
+</script>
+
+
+<script>
+let landEntries = [];
+try {
+ landEntries = JSON.parse(localStorage.getItem('fardLandHistory') || '[]');
+ if(!Array.isArray(landEntries)) landEntries=[];
+} catch(e) { landEntries=[]; }
+
+function landFormat(v){
+ v=Math.round(v*10000)/10000;
+ if(Math.abs(v)<0.00005)v=0;
+ const k=Math.floor(v/180);
+ const rem=v-k*180;
+ const m=Math.floor(rem/9);
+ const s=rem-m*9;
+ return k+' ਕਨਾਲ '+m+' ਮਰਲਾ '+Number(s.toFixed(4))+' ਸਰਸਾਈ';
+}
+
+function saveLandEntry(){
+ const k=Number(document.getElementById('landK').value||0);
+ const m=Number(document.getElementById('landM').value||0);
+ const s=Number(document.getElementById('landS').value||0);
+ const op=document.getElementById('landOperation').value;
+ if(![k,m,s].every(x=>Number.isFinite(x)&&x>=0)){
+  alert('ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਜ਼ਮੀਨ ਭਰੋ।');return;
+ }
+ const amount=k*180+m*9+s;
+ if(amount<=0){alert('ਜ਼ਮੀਨ ਦੀ ਮਾਤਰਾ ਭਰੋ।');return;}
+ const balance=landEntries.reduce((a,e)=>a+(e.op==='add'?e.amount:-e.amount),0);
+ if(op==='subtract' && amount>balance){
+  alert('ਬਕਾਇਆ ਜ਼ਮੀਨ ਤੋਂ ਵੱਧ ਘਟਾਈ ਨਹੀਂ ਜਾ ਸਕਦੀ।');return;
+ }
+ landEntries.push({op,amount,date:new Date().toLocaleString('pa-IN')});
+ localStorage.setItem('fardLandHistory',JSON.stringify(landEntries));
+ document.getElementById('landK').value=0;
+ document.getElementById('landM').value=0;
+ document.getElementById('landS').value=0;
+ renderLandHistory();
+}
+
+function renderLandHistory(){
+ let balance=0;
+ const history=document.getElementById('landHistory');
+ history.innerHTML='';
+ landEntries.forEach((e,i)=>{
+  balance += e.op==='add'?e.amount:-e.amount;
+  const item=document.createElement('div');
+  item.className='land-history';
+  item.textContent=(i+1)+'. '+(e.op==='add'?'ਜੋੜਿਆ + ':'ਘਟਾਇਆ − ')+
+   landFormat(e.amount)+' | ਬਕਾਇਆ: '+landFormat(balance)+' | '+e.date;
+  history.appendChild(item);
+ });
+ if(!landEntries.length)history.textContent='ਅਜੇ ਕੋਈ ਐਂਟਰੀ ਨਹੀਂ।';
+ document.getElementById('landBalance').textContent=landFormat(balance);
+ document.getElementById('landAcres').textContent='ਏਕੜ: '+(balance/1440).toFixed(4);
+}
+
+
+function saveLandCalcHistory(){
+ if(!landEntries.length){
+  alert('ਪਹਿਲਾਂ ਜ਼ਮੀਨ ਦੀਆਂ ਐਂਟਰੀਆਂ ਸੇਵ ਕਰੋ।');return;
+ }
+ const balance=landEntries.reduce((a,e)=>a+(e.op==='add'?e.amount:-e.amount),0);
+ calcHistory.unshift({
+  id:Date.now(),
+  type:'land',
+  date:new Date().toLocaleString('pa-IN'),
+  entries:JSON.parse(JSON.stringify(landEntries)),
+  balance
+ });
+ calcHistory=calcHistory.slice(0,100);
+ storeCalcHistory();
+ alert('ਜ਼ਮੀਨ ਜੋੜਨ ਅਤੇ ਘਟਾਉਣ ਦਾ ਪੂਰਾ ਹਿਸਾਬ ਸੇਵ ਹੋ ਗਿਆ।');
+}
+
+function clearLandHistory(){
+ if(!confirm('ਕੀ ਤੁਸੀਂ ਸਾਰੀ ਜ਼ਮੀਨ ਦੀ ਹਿਸਟਰੀ ਮਿਟਾਉਣੀ ਚਾਹੁੰਦੇ ਹੋ?'))return;
+ landEntries=[];
+ localStorage.removeItem('fardLandHistory');
+ renderLandHistory();
+}
+renderLandHistory();
+</script>
+<script>
+function convertLand(){
+ const val=id=>Number(document.getElementById(id).value||0);
+ const ids=['ctk','ctm','cts','cvk','cvm','cvs'];
+ if(ids.some(id=>!Number.isFinite(val(id))||val(id)<0)){
+  document.getElementById('remainingLand').textContent='ਸਹੀ ਅੰਕ ਭਰੋ';
+  return;
+ }
+ const total=val('ctk')*180+val('ctm')*9+val('cts');
+ const sold=val('cvk')*180+val('cvm')*9+val('cvs');
+ if(sold>total){
+  document.getElementById('remainingLand').textContent='ਵੇਚੀ ਜ਼ਮੀਨ ਕੁੱਲ ਜ਼ਮੀਨ ਤੋਂ ਵੱਧ ਹੈ';
+  document.getElementById('remainingShare').textContent='ਕਿਰਪਾ ਕਰਕੇ ਅੰਕ ਠੀਕ ਕਰੋ';
+  document.getElementById('remainingPercent').textContent='';
+  return;
+ }
+ const remaining=total-sold;
+ document.getElementById('remainingLand').textContent=landFormat(remaining);
+ let a=remaining,b=total;
+ while(b){const t=b;b=a%b;a=t;}
+ const divisor=a||1;
+ document.getElementById('remainingShare').textContent=
+  'ਬਾਕੀ ਹਿੱਸਾ: '+(remaining/divisor)+' / '+(total/divisor);
+ document.getElementById('remainingPercent').textContent=
+  'ਬਾਕੀ ਪ੍ਰਤੀਸ਼ਤ: '+(total?((remaining/total)*100).toFixed(2):'0')+'%';
+}
+</script>
+
+
+<script>
+let calcHistory = [];
+try {
+ calcHistory = JSON.parse(localStorage.getItem('fardCalcHistory') || '[]');
+ if(!Array.isArray(calcHistory)) calcHistory=[];
+} catch(e) { calcHistory=[]; }
+
+function storeCalcHistory(){
+ localStorage.setItem('fardCalcHistory',JSON.stringify(calcHistory));
+ renderCalcHistory();
+}
+
+function saveShareHistory(){
+ const entries=[];
+ for(const id of values){
+  const get=x=>Number(document.getElementById(x+id)?.value||0);
+  const item={k:get('k'),m:get('m'),s:get('s'),n:get('n'),d:get('d')};
+  if(item.k<0||item.m<0||item.s<0||item.n<0||item.d<=0){
+   alert('ਕਿਰਪਾ ਕਰਕੇ ਹਿੱਸੇ ਦੇ ਅੰਕ ਠੀਕ ਭਰੋ।');return;
+  }
+  entries.push(item);
+ }
+ if(!entries.length){alert('ਕੋਈ ਹਿੱਸਾ ਮੌਜੂਦ ਨਹੀਂ।');return;}
+ calcHistory.unshift({
+  id:Date.now(),type:'share',date:new Date().toLocaleString('pa-IN'),
+  entries
+ });
+ calcHistory=calcHistory.slice(0,100);
+ storeCalcHistory();
+ alert('ਹਿੱਸਿਆਂ ਦਾ ਹਿਸਾਬ ਸੇਵ ਹੋ ਗਿਆ।');
+}
+
+function saveConvertHistory(){
+ const ids=['ctk','ctm','cts','cvk','cvm','cvs'];
+ const nums=ids.map(id=>Number(document.getElementById(id).value||0));
+ if(nums.some(x=>!Number.isFinite(x)||x<0)){
+  alert('ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਅੰਕ ਭਰੋ।');return;
+ }
+ if(nums[3]*180+nums[4]*9+nums[5] > nums[0]*180+nums[1]*9+nums[2]){
+  alert('ਵੇਚੀ ਜ਼ਮੀਨ ਕੁੱਲ ਜ਼ਮੀਨ ਤੋਂ ਵੱਧ ਹੈ।');return;
+ }
+ calcHistory.unshift({
+  id:Date.now(),type:'convert',date:new Date().toLocaleString('pa-IN'),
+  nums
+ });
+ calcHistory=calcHistory.slice(0,100);
+ storeCalcHistory();
+ alert('ਜ਼ਮੀਨ ਦਾ ਹਿਸਾਬ ਸੇਵ ਹੋ ਗਿਆ।');
+}
+
+
+function calcExportRows(item){
+ const rows=[['ਕਿਸਮ','ਵੇਰਵਾ','ਮੁੱਲ']];
+ if(item.type==='share'){
+  item.entries.forEach((e,i)=>{
+   rows.push(['ਹਿੱਸਾ','ਹਿੱਸਾ '+(i+1),`${e.k} ਕਨਾਲ, ${e.m} ਮਰਲਾ, ${e.s} ਸਰਸਾਈ | ${e.n}/${e.d}`]);
+  });
+ }else if(item.type==='convert'){
+  const n=item.nums;
+  rows.push(['ਜ਼ਮੀਨ','ਕੁੱਲ ਜ਼ਮੀਨ',`${n[0]} ਕਨਾਲ ${n[1]} ਮਰਲਾ ${n[2]} ਸਰਸਾਈ`]);
+  rows.push(['ਜ਼ਮੀਨ','ਦਿੱਤੀ/ਵੇਚੀ ਜ਼ਮੀਨ',`${n[3]} ਕਨਾਲ ${n[4]} ਮਰਲਾ ${n[5]} ਸਰਸਾਈ`]);
+ }else if(item.type==='land'){
+  item.entries.forEach((e,i)=>{
+   rows.push(['ਜ਼ਮੀਨ',`${i+1}. ${e.op==='add'?'ਜੋੜੀ':'ਘਟਾਈ'}`,landFormat(e.amount)]);
+  });
+  rows.push(['ਜ਼ਮੀਨ','ਅੰਤਿਮ ਬਕਾਇਆ',landFormat(item.balance)]);
+ }
+ rows.push(['ਤਾਰੀਖ',item.date,'']);
+ return rows;
+}
+function calcCSV(items){
+ let rows=[['ਫ਼ਰਦ ਕੇਂਦਰ ਮਾਨਸਾ','ਹਿਸਾਬ ਦੀ ਹਿਸਟਰੀ','']];
+ items.forEach(item=>rows.push(...calcExportRows(item),['','','']));
+ return '\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+}
+function downloadCalcFile(name,content,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function exportCalcExcel(id){
+ const items=id?calcHistory.filter(x=>x.id===id):calcHistory;
+ if(!items.length){alert('ਕੋਈ ਹਿਸਾਬ ਸੇਵ ਨਹੀਂ।');return;}
+ downloadCalcFile(id?'Fard_Hisaab.csv':'Fard_History.csv',calcCSV(items),'text/csv;charset=utf-8');
+}
+
+function printCalcHistory(id){
+ const items=id?calcHistory.filter(x=>x.id===id):calcHistory;
+ if(!items.length){alert('ਕੋਈ ਹਿਸਾਬ ਸੇਵ ਨਹੀਂ।');return;}
+
+ const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const area=v=>{
+  v=Math.round(v*10000)/10000;
+  const k=Math.floor(v/180);
+  const rem=v-k*180;
+  const m=Math.floor(rem/9);
+  const sar=Number((rem-m*9).toFixed(4));
+  return `${k} ਕਨਾਲ ${m} ਮਰਲਾ ${sar} ਸਰਸਾਈ`;
+ };
+ let body='';
+
+ items.forEach((item,index)=>{
+  body+=`<section><h2>${index+1}. ${item.type==='share'?'ਹਿੱਸਿਆਂ ਦਾ ਵਿਸਥਾਰਪੂਰਵਕ ਹਿਸਾਬ':'ਜ਼ਮੀਨ ਤੋਂ ਬਾਕੀ ਹਿੱਸੇ ਦਾ ਹਿਸਾਬ'}</h2>`;
+  body+=`<p><b>ਤਾਰੀਖ:</b> ${esc(item.date)}</p>`;
+
+  if(item.type==='share'){
+   let total=0;
+   body+='<table><tr><th>ਨੰਬਰ</th><th>ਕੁੱਲ ਜ਼ਮੀਨ</th><th>ਅੰਸ਼ / ਹਰ</th><th>ਗਣਨਾ</th><th>ਪ੍ਰਾਪਤ ਹਿੱਸਾ</th></tr>';
+   item.entries.forEach((e,i)=>{
+    const land=e.k*180+e.m*9+e.s;
+    const share=e.d>0?land*e.n/e.d:0;
+    total+=share;
+    body+=`<tr><td>${i+1}</td><td>${esc(area(land))}</td><td>${e.n} / ${e.d}</td><td>${land} × ${e.n} ÷ ${e.d} = ${share.toFixed(4)} ਸਰਸਾਈ</td><td><b>${esc(area(share))}</b></td></tr>`;
+   });
+   body+='</table>';
+   body+=`<h3>ਕੁੱਲ ਪ੍ਰਾਪਤ ਜ਼ਮੀਨ: ${esc(area(total))}</h3>`;
+   body+=`<p>ਕੁੱਲ ਸਰਸਾਈ: ${total.toFixed(4)}</p>`;
+   body+=`<p>ਕੁੱਲ ਵਰਗ ਫੁੱਟ: ${(total*30.25).toFixed(2)}</p>`;
+  }else if(item.type==='land'){
+   let balance=0;
+   body+='<table><tr><th>ਨੰਬਰ</th><th>ਕਾਰਵਾਈ</th><th>ਜ਼ਮੀਨ</th><th>ਬਕਾਇਆ</th><th>ਤਾਰੀਖ</th></tr>';
+   item.entries.forEach((e,i)=>{
+    balance+=e.op==='add'?e.amount:-e.amount;
+    body+=`<tr><td>${i+1}</td><td>${e.op==='add'?'ਜੋੜਿਆ':'ਘਟਾਇਆ'}</td><td>${esc(area(e.amount))}</td><td>${esc(area(balance))}</td><td>${esc(e.date)}</td></tr>`;
+   });
+   body+='</table>';
+   body+=`<h3>ਅੰਤਿਮ ਬਕਾਇਆ: ${esc(area(item.balance))}</h3>`;
+   body+=`<p>ਕੁੱਲ ਵਰਗ ਫੁੱਟ: ${(item.balance*30.25).toFixed(2)}</p>`;
+  }else{
+   const n=item.nums;
+   const total=n[0]*180+n[1]*9+n[2];
+   const sold=n[3]*180+n[4]*9+n[5];
+   const remaining=total-sold;
+   let a=remaining,b=total;
+   while(b){const t=b;b=a%b;a=t;}
+   const divisor=a||1;
+   body+='<table><tr><th>ਵੇਰਵਾ</th><th>ਜ਼ਮੀਨ</th><th>ਸਰਸਾਈ</th></tr>';
+   body+=`<tr><td>ਕੁੱਲ ਜ਼ਮੀਨ</td><td>${esc(area(total))}</td><td>${total}</td></tr>`;
+   body+=`<tr><td>ਦਿੱਤੀ / ਵੇਚੀ ਜ਼ਮੀਨ</td><td>${esc(area(sold))}</td><td>${sold}</td></tr>`;
+   body+=`<tr><td>ਬਾਕੀ ਜ਼ਮੀਨ</td><td><b>${esc(area(remaining))}</b></td><td>${remaining}</td></tr></table>`;
+   body+=`<h3>ਬਾਕੀ ਹਿੱਸਾ: ${remaining/divisor} / ${total/divisor}</h3>`;
+   body+=`<h3>ਬਾਕੀ ਪ੍ਰਤੀਸ਼ਤ: ${total?(remaining/total*100).toFixed(2):0}%</h3>`;
+   body+=`<p>ਬਾਕੀ ਵਰਗ ਫੁੱਟ: ${(remaining*30.25).toFixed(2)}</p>`;
+  }
+  body+='</section>';
+ });
+
+ const w=window.open('','_blank');
+ if(!w){alert('ਕਿਰਪਾ ਕਰਕੇ ਪੌਪ-ਅੱਪ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।');return;}
+ w.document.write(`<!DOCTYPE html><html lang="pa"><head><meta charset="UTF-8"><title>ਵਿਸਥਾਰਪੂਰਵਕ ਜ਼ਮੀਨ ਹਿਸਾਬ</title>
+ <style>
+ body{font-family:Arial,sans-serif;padding:22px;color:#111;line-height:1.6}
+ h1,h2{text-align:center;color:#075b37}
+ h3{background:#eaf5ed;padding:9px}
+ table{width:100%;border-collapse:collapse;margin:15px 0}
+ th,td{border:1px solid #555;padding:8px;text-align:center}
+ th{background:#e2eee5}
+ section{page-break-inside:avoid;margin-bottom:30px}
+ button{padding:12px 20px;margin:15px;background:#087b48;color:white;border:0;border-radius:6px}
+ @media print{button{display:none}body{padding:5px}}
+ </style></head><body>
+ <h1>ਫ਼ਰਦ ਕੇਂਦਰ ਕੰਪਿਊਟਰ ਐਸੋਸੀਏਸ਼ਨ ਮਾਨਸਾ</h1>
+ <h2>ਜ਼ਮੀਨ ਦੇ ਹਿਸਾਬ ਦੀ ਪੂਰੀ ਰਿਪੋਰਟ</h2>
+ ${body}
+ <p style="text-align:center;margin-top:30px">ਕਰਮਜੀਤ ਸਿੰਘ ਉਰਫ ਕਰਮੀ</p>
+ <button onclick="window.print()">PDF ਸੇਵ / Print ਕਰੋ</button>
+ </body></html>`);
+ w.document.close();
+}
+
+function shareCalcExcel(id){
+ const items=id?calcHistory.filter(x=>x.id===id):calcHistory;
+ if(!items.length){alert('ਕੋਈ ਹਿਸਾਬ ਸੇਵ ਨਹੀਂ।');return;}
+ const file=new File([calcCSV(items)],'Fard_Hisaab.csv',{type:'text/csv;charset=utf-8'});
+ if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+  navigator.share({files:[file],title:'ਫ਼ਰਦ ਕੇਂਦਰ ਹਿਸਾਬ'}).catch(()=>{});
+ }else{
+  downloadCalcFile('Fard_Hisaab.csv',calcCSV(items),'text/csv;charset=utf-8');
+  alert('ਫਾਈਲ ਸੇਵ ਹੋ ਗਈ। ਹੁਣ ਇਸਨੂੰ WhatsApp ਰਾਹੀਂ ਭੇਜ ਸਕਦੇ ਹੋ।');
+ }
+}
+
+function renderCalcHistory(){
+ const box=document.getElementById('allHistoryList');
+ if(!box)return;
+ box.innerHTML='';
+ if(!calcHistory.length){
+  box.textContent='ਅਜੇ ਕੋਈ ਹਿਸਾਬ ਸੇਵ ਨਹੀਂ।';return;
+ }
+ calcHistory.forEach((item)=>{
+  const card=document.createElement('div');
+  card.className='land-history';
+  const title=document.createElement('b');
+  title.textContent=(item.type==='share'?'ਹਿੱਸਿਆਂ ਦਾ ਹਿਸਾਬ':item.type==='land'?'ਜ਼ਮੀਨ ਜੋੜੋ / ਘਟਾਓ':'ਜ਼ਮੀਨ ਤੋਂ ਹਿੱਸਾ')+' | '+item.date;
+  const actions=document.createElement('div');
+  actions.style.cssText='display:flex;gap:8px;margin-top:8px';
+  const open=document.createElement('button');
+  open.textContent='ਮੁੜ ਖੋਲ੍ਹੋ';
+  open.style.cssText='background:#087b48;color:white;flex:1;padding:9px';
+  open.onclick=()=>openCalcHistory(item.id);
+  const del=document.createElement('button');
+  del.textContent='ਡਿਲੀਟ';
+  del.style.cssText='background:#ffe8e8;color:#a32222;padding:9px';
+  del.onclick=()=>deleteCalcHistory(item.id);
+  const pdf=document.createElement('button');
+  pdf.textContent='PDF';
+  pdf.style.cssText='background:#dcecff;color:#06457b;padding:9px';
+  pdf.onclick=()=>printCalcHistory(item.id);
+  const excel=document.createElement('button');
+  excel.textContent='Excel';
+  excel.style.cssText='background:#e0f5e8;color:#087b48;padding:9px';
+  excel.onclick=()=>exportCalcExcel(item.id);
+  const share=document.createElement('button');
+  share.textContent='Share';
+  share.style.cssText='background:#fff0cf;color:#805500;padding:9px';
+  share.onclick=()=>shareCalcExcel(item.id);
+  actions.append(open,del,pdf,excel,share);
+  card.append(title,actions);
+  box.appendChild(card);
+ });
+}
+
+function openCalcHistory(id){
+ const item=calcHistory.find(x=>x.id===id);
+ if(!item)return;
+ if(item.type==='share'){
+  document.getElementById('rows').innerHTML='';
+  values=[];
+  item.entries.forEach(entry=>{
+   addRow();
+   const id=values[values.length-1];
+   ['k','m','s','n','d'].forEach(key=>{
+    document.getElementById(key+id).value=entry[key];
+   });
+  });
+  calculate();
+ }else if(item.type==='convert'){
+  const ids=['ctk','ctm','cts','cvk','cvm','cvs'];
+  ids.forEach((key,i)=>document.getElementById(key).value=item.nums[i]);
+  convertLand();
+ }else if(item.type==='land'){
+  landEntries=JSON.parse(JSON.stringify(item.entries));
+  localStorage.setItem('fardLandHistory',JSON.stringify(landEntries));
+  renderLandHistory();
+ }
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function deleteCalcHistory(id){
+ if(!confirm('ਕੀ ਇਹ ਹਿਸਾਬ ਡਿਲੀਟ ਕਰਨਾ ਹੈ?'))return;
+ calcHistory=calcHistory.filter(x=>x.id!==id);
+ storeCalcHistory();
+}
+
+renderCalcHistory();
+</script>
+
+</body>
+</html>

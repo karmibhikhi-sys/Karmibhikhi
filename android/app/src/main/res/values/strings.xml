@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ਫ਼ਰਦ ਕੇਂਦਰ ਕੰਪਿਊਟਰ ਐਸੋਸੀਏਸ਼ਨ ਮਾਨਸਾ</string>
+    <string name="title_activity_main">ਫ਼ਰਦ ਕੇਂਦਰ ਕੰਪਿਊਟਰ ਐਸੋਸੀਏਸ਼ਨ ਮਾਨਸਾ</string>
+    <string name="package_name">com.fardkendra.mansa</string>
+    <string name="custom_url_scheme">com.fardkendra.mansa</string>
+</resources>
