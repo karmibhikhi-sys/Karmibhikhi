@@ -324,25 +324,100 @@ function landFormat(v){
  return k+' ਕਨਾਲ '+m+' ਮਰਲਾ '+Number(s.toFixed(4))+' ਸਰਸਾਈ';
 }
 
+
+let editLandIndex=-1;
+
+function updateLandButtons(){
+ const btn=document.querySelector('#landCalculator button[onclick="saveLandEntry()"]');
+ if(btn)btn.textContent=editLandIndex>=0?'ਤਬਦੀਲੀ ਸੇਵ ਕਰੋ (UPDATE)':'ਐਂਟਰੀ ਸੇਵ ਕਰੋ';
+
+ let cancel=document.getElementById('cancelLandEdit');
+ if(editLandIndex>=0 && !cancel){
+  cancel=document.createElement('button');
+  cancel.id='cancelLandEdit';
+  cancel.textContent='ਸੋਧ ਰੱਦ ਕਰੋ (CANCEL)';
+  cancel.className='land-btn';
+  document.querySelector('#landCalculator button[onclick="saveLandEntry()"]').after(cancel);
+  cancel.onclick=cancelLandEdit;
+ }
+ if(editLandIndex<0 && cancel)cancel.remove();
+}
+
 function saveLandEntry(){
  const k=Number(document.getElementById('landK').value||0);
  const m=Number(document.getElementById('landM').value||0);
  const s=Number(document.getElementById('landS').value||0);
  const op=document.getElementById('landOperation').value;
+
  if(![k,m,s].every(x=>Number.isFinite(x)&&x>=0)){
   alert('ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਜ਼ਮੀਨ ਭਰੋ।');return;
  }
+
  const amount=k*180+m*9+s;
  if(amount<=0){alert('ਜ਼ਮੀਨ ਦੀ ਮਾਤਰਾ ਭਰੋ।');return;}
- const balance=landEntries.reduce((a,e)=>a+(e.op==='add'?e.amount:-e.amount),0);
+
+ const balance=landEntries.reduce((a,e,i)=>{
+  if(i===editLandIndex)return a;
+  return a+(e.op==='add'?e.amount:-e.amount);
+ },0);
+
  if(op==='subtract' && amount>balance){
   alert('ਬਕਾਇਆ ਜ਼ਮੀਨ ਤੋਂ ਵੱਧ ਘਟਾਈ ਨਹੀਂ ਜਾ ਸਕਦੀ।');return;
  }
- landEntries.push({op,amount,date:new Date().toLocaleString('pa-IN')});
+
+ if(editLandIndex>=0){
+  landEntries[editLandIndex]={...landEntries[editLandIndex],op,amount};
+  editLandIndex=-1;
+ }else{
+  landEntries.push({op,amount,date:new Date().toLocaleString('pa-IN')});
+ }
+
  localStorage.setItem('fardLandHistory',JSON.stringify(landEntries));
+
  document.getElementById('landK').value=0;
  document.getElementById('landM').value=0;
  document.getElementById('landS').value=0;
+ updateLandButtons();
+ renderLandHistory();
+}
+
+function editLandEntry(i){
+ const e=landEntries[i];
+ if(!e)return;
+
+ editLandIndex=i;
+ document.getElementById('landOperation').value=e.op;
+
+ const k=Math.floor(e.amount/180);
+ const rem=e.amount-k*180;
+ const m=Math.floor(rem/9);
+ const sec=rem-m*9;
+
+ document.getElementById('landK').value=k;
+ document.getElementById('landM').value=m;
+ document.getElementById('landS').value=Number(sec.toFixed(4));
+
+ updateLandButtons();
+ document.getElementById('landCalculator').scrollIntoView({behavior:'smooth'});
+}
+
+function cancelLandEdit(){
+ editLandIndex=-1;
+ document.getElementById('landK').value=0;
+ document.getElementById('landM').value=0;
+ document.getElementById('landS').value=0;
+ updateLandButtons();
+}
+
+function deleteLandEntry(i){
+ if(!confirm('ਕੀ ਤੁਸੀਂ ਇਹ ਐਂਟਰੀ ਮਿਟਾਉਣੀ ਚਾਹੁੰਦੇ ਹੋ?'))return;
+
+ landEntries.splice(i,1);
+ if(editLandIndex===i)editLandIndex=-1;
+ else if(editLandIndex>i)editLandIndex--;
+
+ localStorage.setItem('fardLandHistory',JSON.stringify(landEntries));
+ updateLandButtons();
  renderLandHistory();
 }
 
@@ -350,17 +425,41 @@ function renderLandHistory(){
  let balance=0;
  const history=document.getElementById('landHistory');
  history.innerHTML='';
+
  landEntries.forEach((e,i)=>{
-  balance += e.op==='add'?e.amount:-e.amount;
+  balance+=e.op==='add'?e.amount:-e.amount;
+
   const item=document.createElement('div');
   item.className='land-history';
-  item.textContent=(i+1)+'. '+(e.op==='add'?'ਜੋੜਿਆ + ':'ਘਟਾਇਆ − ')+
+
+  const info=document.createElement('div');
+  info.textContent=(i+1)+'. '+(e.op==='add'?'ਜੋੜਿਆ + ':'ਘਟਾਇਆ − ')+
    landFormat(e.amount)+' | ਬਕਾਇਆ: '+landFormat(balance)+' | '+e.date;
+  item.appendChild(info);
+
+  const actions=document.createElement('div');
+  actions.style.cssText='display:flex;gap:8px;margin-top:8px;flex-wrap:wrap';
+
+  const edit=document.createElement('button');
+  edit.textContent='✏️ ਸੋਧੋ (EDIT)';
+  edit.style.cssText='background:#087bdf;color:white;padding:9px 14px;border:0;border-radius:8px';
+  edit.onclick=()=>editLandEntry(i);
+
+  const del=document.createElement('button');
+  del.textContent='🗑️ ਮਿਟਾਓ (DELETE)';
+  del.style.cssText='background:#d92323;color:white;padding:9px 14px;border:0;border-radius:8px';
+  del.onclick=()=>deleteLandEntry(i);
+
+  actions.append(edit,del);
+  item.appendChild(actions);
   history.appendChild(item);
  });
+
  if(!landEntries.length)history.textContent='ਅਜੇ ਕੋਈ ਐਂਟਰੀ ਨਹੀਂ।';
+
  document.getElementById('landBalance').textContent=landFormat(balance);
  document.getElementById('landAcres').textContent='ਏਕੜ: '+(balance/1440).toFixed(4);
+ updateLandButtons();
 }
 
 
